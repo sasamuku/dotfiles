@@ -60,6 +60,18 @@ function fzf-cdr () {
 zle -N fzf-cdr
 bindkey '^G' fzf-cdr
 
+# Name the current Rex session after the Git repository.
+if [[ -n ${REX_BLOCK:-} ]] && (( $+commands[rex] )); then
+    _rex_rename_session() {
+        local root
+        root=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
+        rex session rename -- "${root:t}" >/dev/null
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook chpwd _rex_rename_session
+    _rex_rename_session
+fi
+
 # environment varibles
 export CLICOLOR=1
 
