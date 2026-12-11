@@ -1,5 +1,3 @@
-rex.bind("cmd+n", "client.tab.new")
-
 -- Ghostty (~/.config/ghostty/config)
 rex.bind("ctrl+h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+l", "pane.focus", { direction = "right" })
