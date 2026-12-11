@@ -47,6 +47,11 @@ echo "📁 Creating Ghostty config symlink..."
 mkdir -p ~/.config/ghostty
 ln -sfn ${DOTFILES_DIR}/.config/ghostty/config ~/.config/ghostty/config
 
+# Rex config
+echo "📁 Creating Rex config symlink..."
+mkdir -p ~/.config/rex
+ln -sfn "${DOTFILES_DIR}/.config/rex/init.lua" ~/.config/rex/init.lua
+
 # WezTerm config
 echo "📁 Creating WezTerm config symlink..."
 mkdir -p ~/.config/wezterm
