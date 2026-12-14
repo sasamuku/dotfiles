@@ -33,7 +33,7 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments --paginate \
 
 ## Step 3: CI
 
-コメントの有無にかかわらず `gh pr checks <N> --json name,state,link` を確認する。失敗は対応する run の `gh run view <run-id> --log-failed` を読む。URL内の job ID と run ID を混同せず、対象ブランチ・head SHA の run か確認する。pending は成功と区別する。
+コメントの有無にかかわらず `gh pr checks <N> --json name,state,link` を確認する。pending は成功と区別する。失敗時は対象ブランチ・head SHA と run ID を照合し、失敗した job のログを `gh run view --job <job-id> --log-failed` で読む。job ID が不明なら `gh run view <run-id> --log-failed` を使う。
 
 ## Step 4: 分類
 
@@ -78,7 +78,7 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments -X POST \
 
 ## Step 8.5: Devin Review
 
-Devin (`devin-ai-integration[bot]`) のコメントまたはレビューがあるPRだけ対象。head SHA の commit status から `context == "Devin Review"` の最新状態を確認する。
+Devin (`devin-ai-integration[bot]`) のコメントかレビューがある PR だけ、head SHA の最新の状態を確認する。再依頼の投稿は `--auto` または明示的に依頼された場合に限る。
 
 ```bash
 gh api repos/{owner}/{repo}/commits/{head-sha}/status \
@@ -87,7 +87,7 @@ gh api repos/{owner}/{repo}/commits/{head-sha}/status \
 
 - pending: 再キックせず待つ。30分を超えれば失敗として報告し、成功・指摘なしと扱わない。
 - success: 同じSHAを再キックしない。新しい指摘の有無を確認する。
-- 状態なし: Issueコメントを `--paginate` で取得し、直近の `/devin review` が5分以内なら待つ。それ以外は `gh pr comment <N> --body "/devin review"` でキックする。
+- 状態なし: 読み取りだけなら未確認と報告する。再依頼する場合は Issue コメントを `--paginate` で取得し、直近の `/devin review` が5分以内なら待つ。それ以外は `gh pr comment <N> --body "/devin review"` を実行する。
 - failure/error: 失敗を報告し、未完了として扱う。
 
 ## Step 9: 報告・停止

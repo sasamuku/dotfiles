@@ -1,6 +1,6 @@
 ---
 name: delegate-worker
-description: Delegate implementation or investigation to a worktree-worker in an isolated git worktree.
+description: Delegate implementation or investigation in an isolated git worktree.
 argument-hint: <task-description>
 disable-model-invocation: true
 ---
@@ -28,17 +28,17 @@ Agent({
 
 ## 起動・追随 (Codex)
 
-Codex には起動時に worktree を作る機能が無いので、親が作ってから任せる。
+親が worktree を用意する。
 
 1. `wt switch --create <branch> --no-cd --format json` で worktree を作り、出力の `path` を受け取る。初期化の hook の承認を求められたら、内容を確かめてから承認する (`--yes` で飛ばさない)。作れなければ、別の clone や別の場所で代わりを作らず、エラーを添えて止まり、報告する。
-2. `spawn_agent` を `agent_type: "worktree-worker"` で呼び、`message` にタスクと `Worktree: <path>` を書く。
+2. `spawn_agent` に `fork_turns: "none"` を指定し、`message` に目的・方針と理由・担当範囲・制約・完了条件・検証方法・`Worktree: <path>` を書く。実装は `ssmk-agent`、調査や呼び出し元が `worktree-worker` を明示した作業は `worktree-worker` に任せる。
 3. 進捗と報告は `wait_agent` で受け取る。動いている worker には `send_message`、返答を終えた worker には `followup_task` で指示を送る。
-4. 親は worktree へ移動せず、`git -C <path>` と絶対パスで読む。下の enter-worktree と exit-worktree は使わない。
-5. 終了させる道具は無い。最終成果物が届いたら指示を送るのをやめ、動いていれば `interrupt_agent` で止める。
+4. 親は `git -C <path>` と絶対パスで差分と検証結果を確認する。`ssmk-agent` はコミットしない。依頼範囲のコミット・push・PR 作成は確認後に親が行う。
+5. 完了後は追加の指示を送らない。実行中の作業を止めるときだけ `interrupt_agent` を使う。
 
-## 報告・提出
+## 報告・提出 (worktree-worker)
 
 - 報告を確認し、必要な修正を `SendMessage` (Codex は `send_message` か `followup_task`) で伝える。
 - 実装を承認したらコミット・pushへ進める。PRが依頼されている場合やIssueが割り当てられている場合はPRも作成させ、割り当てIssueがあればcloseするPRにする。調査のみなら報告で終了する。
-- 最終成果物 (PR・push・調査報告) が届いたら `SendMessage` の `shutdown_request` でworkerを終了する。マージなど下流のイベントを待たない。
+- Claude Code では最終成果物を受け取ったら `SendMessage` の `shutdown_request` で worker を終了する。マージなど下流のイベントを待たない。
 - worktreeへ移動していた場合は [exit-worktree](../../../.claude/skills/exit-worktree/SKILL.md) の `keep` で元へ戻る。workerのworktree・ブランチは削除しない。
