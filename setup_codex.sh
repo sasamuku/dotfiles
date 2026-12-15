@@ -69,35 +69,7 @@ mkdir -p ~/.agents
 link_owned "${DOTFILES_DIR}/.agents/.skill-lock.json" ~/.agents/.skill-lock.json
 link_dir "${DOTFILES_DIR}/.agents/skills" ~/.agents/skills
 
-# Account switcher (all account names, homes and selection remain local).
-mkdir -p ~/.local/bin ~/.config/zsh/functions
-for entry in ".local/bin/cxs" ".config/zsh/functions/codex.zsh"; do
-  dst="$HOME/$entry"
-  src="$DOTFILES_DIR/$entry"
-  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
-    :
-  elif [ -e "$dst" ] || [ -L "$dst" ]; then
-    echo "  ⚠️  Skip $dst: already exists"
-  else
-    ln -s "$src" "$dst"
-  fi
-done
-
 # Codex は agent role の toml 自体が symlink だと読まず、spawn_agent が "agent type is currently not available" で失敗する。
-# 共有の ~/.codex/agents と、CXS の各アカウントの agents に残っていないかを確かめる
-python3 - <<'PY'
-import json
-from pathlib import Path
-
-home = Path.home()
-dirs = [home / '.codex/agents']
-registry = home / '.config/codex-accounts/accounts.json'
-if registry.exists():
-    dirs += [Path(p).expanduser() / 'agents' for p in json.loads(registry.read_text())['accounts'].values()]
-for d in dirs:
-    for f in sorted(d.glob('**/*.toml')):
-        if f.is_symlink():
-            print(f'  ⚠️  Codex cannot load a symlinked agent role: {f}')
-PY
+find -H "$HOME/.codex/agents" -type l -name '*.toml' -exec echo '  ⚠️  Codex cannot load a symlinked agent role:' {} \;
 
 echo "✅ Codex setup completed!"
