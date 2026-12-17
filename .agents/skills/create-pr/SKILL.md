@@ -10,6 +10,8 @@ disable-model-invocation: false
 
 ## PR 作成
 
+作成結果が不明なときは、[再実行の安全性](../principle-make-operations-idempotent/SKILL.md) に従い、対象リポジトリ、base、head のリポジトリとブランチ、差分を照合する。該当する PR があれば状態を確認し、依頼の範囲で残りの手順から続ける。
+
 1. PR テンプレート (`.github/pull_request_template.md`、大文字名、同名ディレクトリ) とリポジトリ指示を確認する。テンプレートがなければ、変更内容に応じて本文の構成を判断する。
 2. base、現在のブランチ、全コミット・差分を確認し、ブランチを push する。upstream 未設定なら `git push -u origin <branch>`。
 3. タイトル・本文をリポジトリ指定の言語に揃える。指定がなければテンプレート、直近 PR の言語の順で判断する。タイトルは既存慣習を優先し、なければ絵文字なしの Conventional Commits。
